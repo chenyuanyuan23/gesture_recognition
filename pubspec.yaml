@@ -1,0 +1,22 @@
+name: gesture_recognition
+description: a gesture recognition verification lock
+version: 1.0.1
+
+homepage:
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    androidPackage: com.wx.gesture_recognition
+    pluginClass: GestureRecognitionPlugin
+
