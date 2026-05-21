@@ -15,8 +15,3 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
-flutter:
-  plugin:
-    androidPackage: com.wx.gesture_recognition
-    pluginClass: GestureRecognitionPlugin
-
