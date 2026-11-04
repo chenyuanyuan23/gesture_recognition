@@ -15,6 +15,10 @@ class GestureView extends StatefulWidget {
   final double lineWidth;
   final bool showUnSelectRing;
   final bool immediatelyClear;
+
+  /// 按下即选中手指下的点。默认关：只在移动事件里命中，手势竞争时首个移动
+  /// 事件可能已离开起手的圈（圈缩小后更明显），开启后起手的点不会漏。
+  final bool selectOnPanDown;
   List<Point>? points;
   final Function()? onPanDown;
   final Function(List<int>)? onPanUp;
@@ -31,7 +35,8 @@ class GestureView extends StatefulWidget {
       this.lineWidth = 6,
       this.onPanUp,
       this.onPanDown,
-      this.immediatelyClear = false})
+      this.immediatelyClear = false,
+      this.selectOnPanDown = false})
       : super(key: key) {
     // 减少刷新频率
     points = [];
@@ -59,7 +64,8 @@ class GestureView extends StatefulWidget {
         lineWidth: this.lineWidth,
         onPanDown: this.onPanDown,
         onPanUp: this.onPanUp,
-        immediatelyClear: this.immediatelyClear);
+        immediatelyClear: this.immediatelyClear,
+        selectOnPanDown: this.selectOnPanDown);
   }
 }
 
@@ -79,6 +85,7 @@ class GestureState extends State<GestureView> {
   double realRadius = 0;
   Point? curPoint;
   final bool? immediatelyClear;
+  final bool selectOnPanDown;
 
   GestureState({
     required this.size,
@@ -93,6 +100,7 @@ class GestureState extends State<GestureView> {
     this.onPanDown,
     this.onPanUp,
     this.immediatelyClear,
+    this.selectOnPanDown = false,
   });
 
   @override
@@ -137,6 +145,14 @@ class GestureState extends State<GestureView> {
   _onPanDown(DragDownDetails e) {
     this._clearAllData();
     if (this.onPanDown != null) this.onPanDown!();
+    if (selectOnPanDown) {
+      _slideDealt(e.localPosition);
+      // 已有选中点时 LineView 要画到当前手指位置。
+      setState(() {
+        curPoint =
+            Point(x: e.localPosition.dx, y: e.localPosition.dy, position: -1);
+      });
+    }
   }
 
   _onPanUpdate(DragUpdateDetails e, BuildContext context) {
